@@ -16,9 +16,9 @@ export interface Change {
 export interface Proposal { changes: Change[]; places: Place[]; note?: string }
 
 /** Puts one place on its best day among `days` (earliest end, least walking, lightest day). */
-function placer(trip: Trip, work: Place[], metas: Record<string, DayMeta>, days: number[], capBonus = 0) {
+function placer(trip: Trip, work: Place[], metas: Record<string, DayMeta>, days: number[], capBonus = 0, capMax?: number) {
   const plan = (d: number) => planDay(trip, d, work, metas[`${trip.id}:${d}`])
-  const cap = (trip.pace === 'slow' ? 3 : trip.pace === 'packed' ? 5 : 4) + capBonus
+  const cap = capMax ?? (trip.pace === 'slow' ? 3 : trip.pace === 'packed' ? 5 : 4) + capBonus
   const count = (d: number, meal: boolean) => dayPlaces(work, d).filter((p) => (p.kind === 'meal') === meal).length
   return (p: Place, meal: boolean): boolean => {
     let best: { day: number; rank: string; cost: number } | null = null
@@ -48,18 +48,26 @@ const openDays = (trip: Trip, p: Place, days: number[]) => days.filter((d) => ho
 const vibeOf = (trip: Trip) => (p: Place) => p.worth + p.sub.vibe * 0.2 + p.sub.kid * (trip.people.some((x) => x.age < 13) ? 0.15 : 0)
 const isMeal = (p: Place) => p.kind === 'meal' || p.kind === 'snack'
 
+/** How much the first plan fills the days (chosen at the end of the new-trip setup). */
+export type Fill = 'none' | 'musts' | 'light' | 'full'
+
 /**
- * First plan after the list is built: must-sees first (fewest open days first), then the most
- * worth-it places while days have room, a couple of meals per day. Placed ones start checked.
+ * First plan after the list is built: must-sees first (fewest open days first), then (light: about
+ * two a day; full: while days have room) the most worth-it places, and with full a couple of meals
+ * per day. Placed ones start checked; "none" leaves every day empty.
  */
-export function autoPlan(trip: Trip, all: Place[], metas: Record<string, DayMeta> = {}): Place[] {
+export function autoPlan(trip: Trip, all: Place[], metas: Record<string, DayMeta> = {}, fill: Fill = 'full'): Place[] {
   const days = Array.from({ length: tripDays(trip) }, (_, i) => i + 1)
   const work = all.map((p) => ({ ...p, day: p.fixed != null ? p.day : null }))
+  if (fill === 'none') return work
   const place = placer(trip, work, metas, days)
   const vibe = vibeOf(trip)
-  const pick = (p: Place, meal: boolean) => { if (place(p, meal)) p.status = 'picked' }
+  const pick = (p: Place, meal: boolean, put = place) => { if (put(p, meal)) p.status = 'picked' }
   for (const p of work.filter((p) => p.must && p.status !== 'out' && p.day == null).sort((a, b) => openDays(trip, a, days) - openDays(trip, b, days) || b.worth - a.worth)) pick(p, false)
-  for (const p of work.filter((x) => !x.must && x.status !== 'out' && x.day == null && !isMeal(x) && x.worth >= 7).sort((a, b) => vibe(b) - vibe(a))) pick(p, false)
+  if (fill === 'musts') return work
+  const more = fill === 'light' ? placer(trip, work, metas, days, 0, 2) : place
+  for (const p of work.filter((x) => !x.must && x.status !== 'out' && x.day == null && !isMeal(x) && x.worth >= 7).sort((a, b) => vibe(b) - vibe(a))) pick(p, false, more)
+  if (fill === 'light') return work
   for (const p of work.filter((x) => x.status !== 'out' && x.day == null && x.kind === 'meal').sort((a, b) => vibe(b) - vibe(a))) pick(p, true)
   return work
 }

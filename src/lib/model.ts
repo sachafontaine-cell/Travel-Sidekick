@@ -100,7 +100,8 @@ export interface Place {
 
 export interface Person { id: string; name: string; age: number; miles?: number }
 
-export type Level = 1 | 2 | 3
+/** Price level, 1 (shoestring) to 5 (splurge); see budget.ts. */
+export type Level = 1 | 2 | 3 | 4 | 5
 export type Pace = 'slow' | 'balanced' | 'packed'
 
 export interface Destination { name: string; lat: number; lng: number; tz: string; country: string; currency: string; lang: string }
@@ -114,7 +115,8 @@ export interface Trip {
   /** Hotel or home base: downtime happens here. */
   base?: { name: string; lat: number; lng: number }
   vibes: Partial<Record<Vibe, number>>
-  budget: { all: Level; lodging?: Level; food?: Level; activities?: Level }
+  /** v 2 = five price ranges (older trips: $/$$/$$$, read by budgetOf). */
+  budget: { all: Level; lodging?: Level; food?: Level; activities?: Level; v?: 2 }
   pace: Pace
   people: Person[]
   dayStart: number
@@ -122,6 +124,8 @@ export interface Trip {
   downtime: { on: boolean; minutes: number }
   food: string
   nos: string[]
+  /** Anything else for Gemini: must-dos, what's booked, loves and hates. */
+  notes?: string
   home: string
   /** 1 unit of destination currency in home currency. */
   fx?: { rate: number; at: number }

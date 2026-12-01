@@ -9,6 +9,7 @@ import { describe } from './vibes'
 import { clock, parseClock, WEEKDAY } from './time'
 import { groupLimit } from './people'
 import { between } from './rank'
+import { budgetBrief } from './budget'
 
 const VIBE_NAMES = Object.fromEntries(VIBES.map((v) => [v.id, v.name]))
 
@@ -39,16 +40,16 @@ export const groupKey = (t: Pick<Trip, 'people'>) => t.people.map((p) => p.age).
 /** The family and trip in a few lines (ages only, no names). */
 export function tripBrief(t: Trip): string {
   const ages = t.people.map((p) => p.age).sort((a, b) => b - a).join(', ')
-  const b = ['$', '$$', '$$$']
   return [
     `Destination: ${t.dest.name}. Dates: ${t.start} to ${t.end}.`,
     t.base ? `Staying at: ${t.base.name} (${t.base.lat.toFixed(4)}, ${t.base.lng.toFixed(4)}). Favour good things close to it.` : '',
     `Group: ${groupLine(t)}. Travelers' ages: ${ages}. Group walking limit: ${groupLimit(t).miles} miles/day.`,
     `Vibe: ${describe(t.vibes, VIBE_NAMES)} (percent).`,
-    `Budget: overall ${b[t.budget.all - 1]}${t.budget.lodging ? `, lodging ${b[t.budget.lodging - 1]}` : ''}${t.budget.food ? `, food ${b[t.budget.food - 1]}` : ''}${t.budget.activities ? `, activities ${b[t.budget.activities - 1]}` : ''}. Pace: ${t.pace}.`,
+    `${budgetBrief(t)} Pace: ${t.pace}.`,
     `Day: ${clock(t.dayStart)} to ${clock(t.dayEnd)}${t.downtime.on ? `, ${t.downtime.minutes} min downtime` : ''}.`,
     t.food ? `Food: ${t.food}` : '',
     t.nos.length ? `Hard nos: ${t.nos.join('; ')}.` : '',
+    t.notes?.trim() ? `Notes from the family: ${t.notes.trim()}` : '',
     `Prices in ${t.dest.currency}.`,
   ].filter(Boolean).join('\n')
 }
@@ -154,7 +155,7 @@ Reply in JSON Lines only (one JSON object per line, no prose, no code fences):
 {"type":"summary","text":"2-3 sentences: how complete the list is and how well it fits their vibe, group and budget"}
 then for each important place or experience that is MISSING (up to 10, best first; include anything special on their dates and near where they stay), one line: {"type":"missing", ...the place, with these fields...}
 ${FIELDS.replace('Each place is one JSON object on its own line (JSON Lines, no array, no prose, no code fences):\n', '')}
-then for each listed place that does NOT fit their vibe, group or budget (up to 8): {"type":"drop","name":"exact name from their list","reason":"max 90 chars"}
+then for each listed place that does NOT fit their vibe, group or budget (up to 8; never for costing less than their budget): {"type":"drop","name":"exact name from their list","reason":"max 90 chars"}
 then for each listed place to double-check (permanently closed, closed or seasonal outside their dates, duplicate, wrongly described; up to 6): {"type":"check","name":"exact name from their list","reason":"max 90 chars"}`
   let any = false
   let rank: string | undefined
@@ -217,7 +218,7 @@ Places:\n${ps.map((p) => `- ${p.name}`).join('\n')}`
 }
 
 /** What the suggestions depend on: changing any of it re-scores the list. */
-export const listKey = (t: Trip) => JSON.stringify([t.vibes, t.budget, groupKey(t), t.pace, t.food.trim(), t.nos])
+export const listKey = (t: Trip) => JSON.stringify([t.vibes, t.budget, groupKey(t), t.pace, t.food.trim(), t.nos, ...(t.notes?.trim() ? [t.notes.trim()] : [])])
 
 /**
  * The trip settings changed: re-score every place in the list for the new settings and suggest

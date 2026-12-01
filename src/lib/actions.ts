@@ -128,7 +128,7 @@ export function newTrip(): Trip {
   const d = PACE_DEFAULTS.balanced
   const t: Trip = {
     id: newId(), name: '', dest: { name: '', lat: 0, lng: 0, tz: 'UTC', country: '', currency: 'USD', lang: 'en' },
-    start: '', end: '', vibes: {}, budget: { all: 2 }, pace: 'balanced', people: defaultFamily(Object.values(trips.get()), localNow(Intl.DateTimeFormat().resolvedOptions().timeZone).date),
+    start: '', end: '', vibes: {}, budget: { all: 3, v: 2 }, pace: 'balanced', people: defaultFamily(Object.values(trips.get()), localNow(Intl.DateTimeFormat().resolvedOptions().timeZone).date),
     dayStart: d.dayStart, dayEnd: d.dayEnd, downtime: { on: true, minutes: d.downtime }, food: '', nos: [], home: 'USD', at: Date.now(),
   }
   save('trip', [t])

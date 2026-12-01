@@ -106,6 +106,9 @@ svg { width: 22px; height: 22px; flex-shrink: 0; }
 a.kv, a.btn, a.pill { text-decoration: none; }
 .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .kv .v.ok { color: var(--success); font-weight: 600; }
+.kv.past { color: var(--muted); font-weight: 400; }
+.kv.past .ok-text { display: inline-flex; }
+.kv.past .ok-text svg { width: 18px; height: 18px; }
 .chev { color: var(--muted); }
 
 /* Small status chips */

@@ -4,7 +4,8 @@ import { createStore } from './store'
 
 export type Route =
   | { name: 'trips' }
-  | { name: 'trip' | 'setup' | 'start'; trip: string }
+  | { name: 'trip' | 'start'; trip: string }
+  | { name: 'setup'; trip: string; step: number }
   | { name: 'plan'; trip: string; day: number }
   | { name: 'ideas'; trip: string; map: boolean }
 
@@ -16,7 +17,8 @@ export function parse(hash: string): Route {
     const name = parts[2] === 'today' || !parts[2] ? 'plan' : parts[2]
     if (name === 'plan') return parts[3] === 'map' ? { name: 'ideas', trip, map: true } : { name: 'plan', trip, day: Number(parts[3]) || 0 }
     if (name === 'ideas') return { name: 'ideas', trip, map: parts[3] === 'map' }
-    if (name === 'trip' || name === 'setup' || name === 'start') return { name, trip }
+    if (name === 'setup') return { name, trip, step: Number(parts[3]) || 0 }
+    if (name === 'trip' || name === 'start') return { name, trip }
   }
   return { name: 'trips' }
 }

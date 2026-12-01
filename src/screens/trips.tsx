@@ -94,7 +94,7 @@ export function Trips() {
       )}
 
       {past.length > 0 && <span class="label">Past</span>}
-      {past.length > 0 && <div class="list">{past.map((t) => <button class="kv press" onClick={() => openTrip(t)}><span>{t.name}</span><span class="v">{dateRange(t.start, t.end)}</span></button>)}</div>}
+      {past.length > 0 && <div class="list">{past.map((t) => <button class="kv press past" onClick={() => openTrip(t)}><span class="row" style={{ gap: '8px' }}><span class="ok-text" aria-label="Done"><Icon.check /></span>{t.name}</span><span class="v">{dateRange(t.start, t.end)}</span></button>)}</div>}
     </main>
   )
 }

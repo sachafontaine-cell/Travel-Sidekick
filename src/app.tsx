@@ -3,6 +3,7 @@ import { go, open, overlays, route, tripPath } from './lib/nav'
 import { trips } from './lib/data'
 import { Trips } from './screens/trips'
 import { Setup } from './screens/setup'
+import { Wizard } from './screens/wizard'
 import { Start } from './screens/start'
 import { Plan } from './screens/plan'
 import { Ideas } from './screens/ideas'
@@ -18,7 +19,7 @@ export function App() {
 
   const tabbed = r.name === 'plan' || r.name === 'ideas' || r.name === 'trip'
   const screen = r.name === 'trips' ? <Trips />
-    : r.name === 'setup' ? <Setup trip={trip!} />
+    : r.name === 'setup' ? (trip!.built ? <Setup trip={trip!} /> : <Wizard trip={trip!} step={r.step} />)
     : r.name === 'start' ? <Start trip={trip!} />
     : r.name === 'plan' ? <Plan trip={trip!} day={r.day} />
     : r.name === 'ideas' ? <Ideas trip={trip!} map={r.map} />

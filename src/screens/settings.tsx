@@ -106,7 +106,7 @@ function FamilyLink() {
   const [msg, setMsg] = useState('')
   const link = `${location.origin}${import.meta.env.BASE_URL}?k=${encodeURIComponent(familyKey())}&api=${settings.get().api ?? ''}`
   const copy = async () => { try { await navigator.clipboard.writeText(link); setMsg('Copied.') } catch { setShown(true); setMsg('Copy blocked: select the link below.') } }
-  const share = async () => { try { await navigator.share({ title: 'Travel Sidekick family link', text: 'Open once on your phone (keep it private):', url: link }) } catch { /* closed */ } }
+  const share = async () => { try { await navigator.share({ title: 'Voyageur family link', text: 'Open once on your phone (keep it private):', url: link }) } catch { /* closed */ } }
   return (
     <div class="stack">
       <span class="muted small">Open this link once on the other phone. It holds your family key: keep it private.</span>

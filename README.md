@@ -1,4 +1,6 @@
-# Travel Sidekick
+# Voyageur
+
+_Formerly Travel Sidekick; the web address keeps the old name so installed copies and family links keep working._
 
 Phone-first family trip sidekick (Pixel, Chrome). Installable, works offline. Never miss a must-see.
 Same family as Chef Luc, Wardrobe COO and the Control Center: navy and gold, the fleur-de-lis.

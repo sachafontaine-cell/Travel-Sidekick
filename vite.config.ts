@@ -26,8 +26,8 @@ export default defineConfig({
       injectRegister: 'inline',
       includeAssets: ['dm-serif-display.ttf', 'apple-touch-icon.png', 'favicon.png'],
       manifest: {
-        name: 'Travel Sidekick',
-        short_name: 'Sidekick',
+        name: 'Voyageur',
+        short_name: 'Voyageur',
         description: 'Family trip sidekick: never miss a must-see.',
         lang: 'en',
         start_url: BASE,

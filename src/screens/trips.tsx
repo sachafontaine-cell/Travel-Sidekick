@@ -50,7 +50,7 @@ export function Trips() {
           <div class="between"><b class="h2">{f.dest.name.split(',')[0]}</b><span class="muted">{dateRange(f.start, f.end)}</span></div>
           {f.bookings.length > 0 && <span class="muted small">{f.bookings.slice(0, 4).map((b) => b.name).join(' · ')}{f.bookings.length > 4 ? ` · +${f.bookings.length - 4}` : ''}</span>}
           <div class="row">
-            <button class="btn btn-primary btn-sm grow press" onClick={() => { const t = addFound(f); void dismissFound(f.id); go(tripPath(t.id, 'setup')) }}>Add this trip</button>
+            <button class="btn btn-primary btn-sm grow press" onClick={() => { const t = addFound(f); syncState.set({ ...syncState.get(), found: (syncState.get().found ?? []).filter((x) => x.id !== f.id) }); go(tripPath(t.id, 'setup')) }}>Add this trip</button>
             <button class="btn btn-quiet btn-sm press" onClick={() => void dismissFound(f.id)}>Not this one</button>
           </div>
         </div>

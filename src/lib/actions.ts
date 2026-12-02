@@ -1,7 +1,7 @@
 // Every change the screens make, in one place, so Card, Plan, Ask and Rebalance all do the
 // same thing the same way (and each gets an Undo).
 import type { DayMeta, Place, Status, Trip } from './model'
-import { days, nowIn, places, save, trips, tripPlaces, newId } from './data'
+import { days, lastChange, nowIn, places, save, trips, tripPlaces, newId } from './data'
 import { between, byRank } from './rank'
 import { dayPlaces, planDay } from './planner'
 import { defaultFamily, PACE_DEFAULTS } from './people'
@@ -137,10 +137,32 @@ export function newTrip(): Trip {
 
 export function saveTrip(t: Trip) { save('trip', [t]) }
 
+/** Deletes the trip and its places on both phones (Undo brings it all back). */
 export function deleteTrip(id: string) {
-  const ps = tripPlaces(id).map((p) => p.id)
-  save('place', [], undefined, ps)
-  save('trip', [], 'Trip deleted', [id])
+  const t = trips.get()[id]
+  const ps = tripPlaces(id)
+  const at = Date.now()
+  save('place', [], undefined, ps.map((p) => p.id))
+  save('trip', [], undefined, [id])
+  lastChange.set({ label: `${t?.name || 'Trip'} deleted`, before: [{ coll: 'trip', id, data: t ?? null, at }, ...ps.map((p) => ({ coll: 'place' as const, id: p.id, data: p, at }))] })
+}
+
+/** Asks first. True when deleted. */
+export function askDelete(t: Pick<Trip, 'id' | 'name'>): boolean {
+  if (!confirm(`Delete ${t.name || 'this trip'} on both phones? You can add it again any time.`)) return false
+  deleteTrip(t.id)
+  return true
+}
+
+/** Setup from scratch: the ideas go, bookings and your own activities stay; the wizard opens. */
+export function restartTrip(id: string) {
+  const t = trips.get()[id]
+  if (!t) return
+  const ideas = tripPlaces(id).filter((p) => !p.booked && !p.own)
+  const at = Date.now()
+  save('place', [], undefined, ideas.map((p) => p.id))
+  save('trip', [{ ...t, built: false, listFor: undefined }])
+  lastChange.set({ label: 'Setup restarted', before: [{ coll: 'trip', id, data: t, at }, ...ideas.map((p) => ({ coll: 'place' as const, id: p.id, data: p, at }))] })
 }
 
 export const tripOf = (id: string) => trips.get()[id]

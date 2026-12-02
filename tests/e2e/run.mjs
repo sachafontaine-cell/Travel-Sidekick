@@ -83,10 +83,11 @@ await test('sample trip: Rebalance moves Orsay to an open day; Undo restores it'
   await p.getByRole('button', { name: /at risk/ }).click()
   await p.getByRole('button', { name: /Apply 1 change/ }).click()
   await p.getByText("Moved Musée d'Orsay").waitFor()
+  await p.waitForTimeout(700) // saved on idle
   const day = await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('ts-demo:places') || '{}')).find((x) => x.name === "Musée d'Orsay")?.day)
   expect(day && day !== 4 && day > 3, `Orsay on an open later day (got ${day})`)
   await p.getByRole('button', { name: 'Undo' }).click()
-  await p.waitForTimeout(200)
+  await p.waitForTimeout(700)
   const back = await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('ts-demo:places') || '{}')).find((x) => x.name === "Musée d'Orsay")?.day)
   expect(back == null, 'Undo takes it off the day again')
   await p.context().close()
@@ -507,6 +508,46 @@ await test('new trip: setup, key, build the list (streamed), confirm must-sees, 
 })
 
 // ---------- Offline ----------
+
+await test('trips: Delete trip on the Trip tab (asks first, Undo restores it); setup can start over or delete', async () => {
+  const p = await page()
+  await p.goto(BASE)
+  await p.evaluate(() => {
+    const t = (id, name, start, end) => ({ id, name, dest: { name, lat: 41.9, lng: 12.5, tz: 'Europe/Rome', currency: 'EUR', country: 'IT' }, start, end, vibes: {}, budget: { all: 3, v: 2 }, pace: 'balanced', people: [{ id: 'a', name: 'A', age: 40 }], dayStart: 540, dayEnd: 1260, downtime: { on: true, minutes: 90 }, food: '', nos: [], home: 'USD', built: true, at: 1 })
+    localStorage.setItem('ts:trips', JSON.stringify({ r: t('r', 'Rome', '2027-03-01', '2027-03-08'), l: t('l', 'Lisbon', '2027-05-01', '2027-05-05') }))
+    localStorage.setItem('ts:places', JSON.stringify({ x: { id: 'x', trip: 'r', name: 'Colosseum', kind: 'sight', lat: 41.89, lng: 12.49, status: 'picked', must: true, worth: 9, value: 8, sub: { iconic: 9, vibe: 9, hassle: 6, kid: 6 }, rec: 'pay', recText: '', why: '', tip: '', price: 18, minutes: 90, suggested: 90, indoor: false, rank: 'a', day: 1, at: 1 }, b: { id: 'b', trip: 'r', name: 'Vatican tickets', kind: 'museum', lat: 41.9, lng: 12.45, status: 'picked', must: false, worth: 8, value: 8, sub: { iconic: 8, vibe: 8, hassle: 5, kid: 5 }, rec: 'pay', recText: '', why: '', tip: '', price: 20, minutes: 120, suggested: 120, indoor: true, rank: 'b', day: 2, fixed: 600, booked: 'Booked 10:00', at: 1 } }))
+  })
+  await p.reload()
+  // Delete is on the Trip tab, never a swipe; Cancel keeps the trip.
+  await p.goto(BASE + '#/t/r/trip')
+  p.once('dialog', (d) => void d.dismiss())
+  await p.getByRole('button', { name: /Delete trip/ }).click()
+  await p.waitForTimeout(300)
+  expect((await storedPlaces(p)).length === 2, 'Cancel keeps the trip')
+  let asked = ''
+  p.once('dialog', (d) => { asked = d.message(); void d.accept() })
+  await p.getByRole('button', { name: /Delete trip/ }).click()
+  await p.getByText('Rome deleted').waitFor()
+  expect(asked.includes('Delete Rome on both phones'), 'asks before deleting')
+  expect(await p.getByRole('button', { name: /Rome/ }).count() === 0, 'Rome is gone')
+  expect((await storedPlaces(p)).length === 0, 'its places are gone too')
+  await p.getByRole('button', { name: 'Undo' }).click()
+  await p.getByRole('button', { name: /Rome/ }).waitFor()
+  expect((await storedPlaces(p)).length === 2, 'Undo brings the places back')
+  // Start setup over: the ideas go, the booking stays, the wizard opens.
+  await p.goto(BASE + '#/t/r/setup')
+  p.once('dialog', (d) => void d.accept())
+  await p.getByRole('button', { name: /Start setup over/ }).click()
+  await p.getByText('Where and when?').waitFor()
+  const left = await storedPlaces(p)
+  expect(left.length === 1 && left[0].name === 'Vatican tickets', 'bookings kept, ideas cleared')
+  // And delete from the wizard's review.
+  await p.goto(BASE + '#/t/r/setup/6')
+  p.once('dialog', (d) => void d.accept())
+  await p.getByRole('button', { name: 'Delete this trip' }).click()
+  await p.getByRole('heading', { name: 'Trips' }).waitFor()
+  expect(await p.getByRole('button', { name: /Rome/ }).count() === 0 && await p.getByRole('button', { name: /Lisbon/ }).count() === 1, 'only Rome deleted')
+})
 
 await test('opens offline from the home screen (service worker cache)', async () => {
   const ctx = await browser.newContext({ ...PHONE })

@@ -4,6 +4,7 @@ import { EmailCheck } from './email'
 import { TripBar } from './tripbar'
 import { nowIn, trips } from '../lib/data'
 import { go, open, tripPath } from '../lib/nav'
+import { askDelete } from '../lib/actions'
 import { langName } from '../lib/money'
 import { translateUrl } from './today'
 import type { Trip } from '../lib/model'
@@ -28,7 +29,10 @@ export function TripTab({ trip }: { trip: Trip }) {
         <button class="kv press" onClick={() => open({ kind: 'sheet', name: 'rules' })}><span class="strong">Local rules</span><span class="v">{t.rules?.length ? `${t.rules.length} tips` : 'Coming'}<Icon.chev /></span></button>
         <button class="kv press" onClick={() => go(tripPath(t.id, 'setup'))}><span class="strong">Trip setup</span><span class="v"><span class="trunc">Dates, people, vibe, day shape</span><Icon.chev /></span></button>
       </div>
-      {now.day < 1 && <p class="muted small">Before you go: the checklist is on Today.</p>}
+      {now.day < 1 && <p class="muted small">Before you go: the checklist is on Days.</p>}
+      <div class="list">
+        <button class="kv press" onClick={() => { if (askDelete(t)) go('#/', true) }}><span class="strong" style={{ color: 'var(--danger)' }}>Delete trip</span><span class="v">Asks first</span></button>
+      </div>
     </main>
   )
 }

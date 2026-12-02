@@ -4,6 +4,7 @@
 import { Icon } from '../ui'
 import { trips } from '../lib/data'
 import { go, tripPath } from '../lib/nav'
+import { askDelete } from '../lib/actions'
 import { dateRange, clock } from '../lib/time'
 import { describe } from '../lib/vibes'
 import { budgetSummary } from '../lib/budget'
@@ -49,6 +50,7 @@ export function Wizard({ trip, step }: { trip: Trip; step: number }) {
         </div>
         <p class="muted small">Gemini searches Google for your list (1–2 minutes). Then you pick the must-sees and how much to plan. Nothing goes on a day without you.</p>
         <button class="btn btn-primary press" disabled={!ok} onClick={() => go(tripPath(t.id, 'start'))}>Build my list</button>
+        <button class="link press" style={{ alignSelf: 'center', color: 'var(--danger)' }} onClick={() => { if (askDelete(t)) go('#/', true) }}>Delete this trip</button>
       </main>
     )
   }

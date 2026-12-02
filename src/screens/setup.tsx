@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { Icon, Seg, Sheet, Spinner, Stepper } from '../ui'
 import { trips } from '../lib/data'
 import { close, go, open, tripPath } from '../lib/nav'
-import { deleteTrip, saveTrip } from '../lib/actions'
+import { askDelete, restartTrip, saveTrip } from '../lib/actions'
 import { VIBES, type Level, type Pace, type Person, type Trip, type Vibe } from '../lib/model'
 import { defaultFamily, groupLimit, milesFor, PACE_DEFAULTS, suggestedMiles } from '../lib/people'
 import { describe, minus, plus } from '../lib/vibes'
@@ -55,7 +55,10 @@ export function Setup({ trip }: { trip: Trip }) {
       {!t.built && <button class="btn btn-primary press" disabled={!ready} onClick={() => go(tripPath(t.id, 'start'))}>Build my list</button>}
       {!t.built && !ready && <p class="muted small" style={{ textAlign: 'center' }}>Needs where, when and who's coming.</p>}
       {t.built && <button class="btn btn-secondary press" onClick={() => go(tripPath(t.id, 'plan'), true)}>See the plan</button>}
-      <button class="link press" style={{ alignSelf: 'center', color: 'var(--danger)' }} onClick={() => { if (confirm(`Delete ${t.name || 'this trip'} on both phones?`)) { deleteTrip(t.id); go('#/', true) } }}>Delete trip</button>
+      <div class="list">
+        {t.built && <button class="kv press" onClick={() => { if (confirm('Start the setup over? Your ideas are rebuilt from scratch; bookings and your own activities stay.')) { restartTrip(t.id); go(tripPath(t.id, 'setup/0'), true) } }}><span class="strong">Start setup over</span><span class="v">Keeps bookings<Icon.chev /></span></button>}
+        <button class="kv press" onClick={() => { if (askDelete(t)) go('#/', true) }}><span class="strong" style={{ color: 'var(--danger)' }}>Delete trip</span></button>
+      </div>
     </main>
   )
 }
